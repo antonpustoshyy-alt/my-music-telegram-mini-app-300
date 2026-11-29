@@ -41,6 +41,7 @@ const MAX_STORAGE_BYTES = 8 * 1024 ** 3
 // Telegram's hosted Bot API getFile endpoint currently allows downloads up to 20 MB.
 const MAX_UPLOAD_BYTES = 20 * 1024 ** 2
 const TICKET_TTL_SECONDS = 10 * 60
+const APP_SESSION_TTL_SECONDS = 12 * 60 * 60
 const allowedTypes: Record<string, { format: 'MP3' | 'FLAC' | 'M4A'; mime: string }> = {
   mp3: { format: 'MP3', mime: 'audio/mpeg' },
   flac: { format: 'FLAC', mime: 'audio/flac' },
@@ -93,7 +94,7 @@ function corsHeaders(request: Request, env: Env) {
   const headers = new Headers({ Vary: 'Origin' })
   if (origin && origin === env.PUBLIC_APP_URL) {
     headers.set('Access-Control-Allow-Origin', origin)
-    headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Telegram-Init-Data')
+    headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Telegram-Init-Data, X-MY-MUSIC-SESSION')
     headers.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS')
   }
   return headers
@@ -114,10 +115,15 @@ function json(value: unknown, status: number, extra = new Headers()) {
 
 async function authorize(request: Request, env: Env): Promise<Authorized> {
   const initData = request.headers.get('X-Telegram-Init-Data')
-  if (!initData) throw new ApiError(401, 'telegram_init_data_required')
-  const user = await validateInitData(initData, env.BOT_TOKEN)
-  if (String(user.id) !== env.ALLOWED_TELEGRAM_ID) throw new ApiError(403, 'access_denied')
-  return { userId: String(user.id) }
+  if (initData) {
+    const user = await validateInitData(initData, env.BOT_TOKEN)
+    if (String(user.id) !== env.ALLOWED_TELEGRAM_ID) throw new ApiError(403, 'access_denied')
+    return { userId: String(user.id) }
+  }
+
+  const session = request.headers.get('X-MY-MUSIC-SESSION')
+  if (!session) throw new ApiError(401, 'telegram_init_data_required')
+  return { userId: await verifyAppSession(session, env) }
 }
 
 async function validateInitData(initData: string, botToken: string): Promise<TelegramUser> {
@@ -304,8 +310,9 @@ async function handleWebhook(request: Request, env: Env) {
   const chatId = message.chat?.id ?? sender.id
   const command = message.text?.trim().split(/\s+/, 1)[0]?.split('@', 1)[0]
   if (command === '/start') {
+    const session = await createAppSession(String(sender.id), env)
     await sendTelegramMessage(chatId, 'Добро пожаловать в MY MUSIC! Нажми кнопку ниже, чтобы открыть свою медиатеку. Чтобы добавить песню, отправь сюда MP3, FLAC или M4A.', env, {
-      inline_keyboard: [[{ text: '🎵 Открыть MY MUSIC', web_app: { url: `${env.PUBLIC_APP_URL}/my-music-telegram-mini-app-300/` } }]],
+      inline_keyboard: [[{ text: '🎵 Открыть MY MUSIC', web_app: { url: `${env.PUBLIC_APP_URL}/my-music-telegram-mini-app-300/?session=${encodeURIComponent(session)}` } }]],
     })
     return new Response('ok')
   }
@@ -387,6 +394,32 @@ async function sendTelegramMessage(chatId: number, text: string, env: Env, reply
   await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
   })
+}
+
+async function createAppSession(userId: string, env: Env) {
+  const expiresAt = Math.floor(Date.now() / 1000) + APP_SESSION_TTL_SECONDS
+  const payload = `${userId}.${expiresAt}`
+  const signature = toBase64Url(await hmac(env.STREAM_TOKEN_SECRET, `my-music-app-session:${payload}`))
+  return `${toBase64Url(textEncoder.encode(payload))}.${signature}`
+}
+
+async function verifyAppSession(token: string, env: Env) {
+  const [encodedPayload, signature] = token.split('.')
+  if (!encodedPayload || !signature) throw new ApiError(401, 'invalid_app_session')
+  let payload: string
+  try {
+    payload = textDecoder.decode(fromBase64Url(encodedPayload))
+  } catch {
+    throw new ApiError(401, 'invalid_app_session')
+  }
+  const expected = toBase64Url(await hmac(env.STREAM_TOKEN_SECRET, `my-music-app-session:${payload}`))
+  if (!timingSafeEqual(textEncoder.encode(signature), textEncoder.encode(expected))) throw new ApiError(401, 'invalid_app_session')
+  const [userId, expiresRaw] = payload.split('.')
+  const expiresAt = Number(expiresRaw)
+  const now = Math.floor(Date.now() / 1000)
+  if (!userId || !Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + APP_SESSION_TTL_SECONDS) throw new ApiError(401, 'expired_app_session')
+  if (userId !== env.ALLOWED_TELEGRAM_ID) throw new ApiError(403, 'access_denied')
+  return userId
 }
 
 async function hmac(key: string, value: string) {

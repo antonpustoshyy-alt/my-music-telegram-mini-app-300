@@ -3,6 +3,8 @@ import WebApp from '@twa-dev/sdk'
 export function isTelegramContext() {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ''))
   return WebApp.platform !== 'unknown'
+    || new URLSearchParams(window.location.search).has('session')
+    || params.has('session')
     || params.has('tgWebAppPlatform')
     || new URLSearchParams(window.location.search).has('tgWebAppPlatform')
 }
