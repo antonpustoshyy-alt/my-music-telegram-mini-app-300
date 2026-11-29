@@ -15,6 +15,7 @@
 - [x] Добавлены мини-плеер и полноэкранный плеер: очередь, shuffle, repeat, seek, переходы между треками.
 - [x] Добавлен исходный Worker: server-side Telegram initData HMAC, ограничение по Telegram ID, webhook бота, D1-модель, private R2, quota 8 ГБ и HTTP Range.
 - [x] Добавлены short-lived stream tickets: `<audio>` получает только временный билет после проверки initData.
+- [x] Подключён официальный Telegram Web App bridge: без него SDK не получал `initData`, и интерфейс всегда оставался в демо-режиме.
 - [x] Визуально проверены локальный поиск и полноэкранный плеер.
 - [x] Пройдены `pnpm test` (3/3), `pnpm build` и `pnpm check:worker`.
 - [x] Создан публичный GitHub-репозиторий `antonpustoshyy-alt/my-music-telegram-mini-app-300`; исходники без пользовательских треков и секретов отправлены в `main`.
@@ -35,8 +36,8 @@
 
 - [x] `BOT_TOKEN` и `ALLOWED_TELEGRAM_ID` появились среди Worker secrets; значения не выводились и не сохранялись в репозитории.
 - [x] Опубликован workflow Pages с `VITE_API_BASE_URL`; в опубликованном JS подтверждён адрес Worker.
-- [ ] В Терминале зарегистрировать webhook через `worker/scripts/configure-webhook.mjs`, введя актуальный токен скрыто.
-- [ ] В BotFather назначить URL GitHub Pages кнопкой Mini App; затем проверить загрузку и стриминг в Telegram.
+- [x] Webhook зарегистрирован, BotFather подтвердил обновление настроек Mini App; тестовая песня записана в D1 и приватный R2.
+- [ ] Опубликовать подключение Web App bridge и проверить список/стриминг в Telegram.
 
 ## Не выполнялось намеренно
 
