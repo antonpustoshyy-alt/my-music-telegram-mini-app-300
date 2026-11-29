@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-types@5.20261129.1'
+  - lucide-react@1.84.0

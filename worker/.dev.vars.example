@@ -1,0 +1,7 @@
+# Local-only template. Copy to .dev.vars, then set actual values locally.
+# Never commit .dev.vars or any of these secrets.
+BOT_TOKEN=
+TELEGRAM_WEBHOOK_SECRET=
+ALLOWED_TELEGRAM_ID=
+STREAM_TOKEN_SECRET=
+PUBLIC_APP_URL=http://localhost:5173
