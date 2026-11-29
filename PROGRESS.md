@@ -19,6 +19,7 @@
 - [x] Пройдены `pnpm test` (3/3), `pnpm build` и `pnpm check:worker`.
 - [x] Создан публичный GitHub-репозиторий `antonpustoshyy-alt/my-music-telegram-mini-app-300`; исходники без пользовательских треков и секретов отправлены в `main`.
 - [x] Настроен GitHub Actions Pages deployment; опубликованная демо-страница открывается по адресу https://antonpustoshyy-alt.github.io/my-music-telegram-mini-app-300/.
+- [x] Опубликованная сборка Pages подключена к Worker API; проверены актуальная версия страницы и `GET /health` (200).
 - [x] Исправлен первый сбой Pages: workflow включает Pages через `actions/configure-pages`.
 - [x] Вход Wrangler в Cloudflare настроен с ограниченными правами (Workers, Workers Scripts, D1; без Pages, DNS и Billing); токен хранится в macOS Keychain.
 - [x] Создана Cloudflare D1 `my-music`, ID прописан в `worker/wrangler.jsonc`.
@@ -33,7 +34,7 @@
 ## Следующее
 
 - [x] `BOT_TOKEN` и `ALLOWED_TELEGRAM_ID` появились среди Worker secrets; значения не выводились и не сохранялись в репозитории.
-- [ ] Опубликовать workflow Pages с `VITE_API_BASE_URL` и проверить API из опубликованного Mini App.
+- [x] Опубликован workflow Pages с `VITE_API_BASE_URL`; в опубликованном JS подтверждён адрес Worker.
 - [ ] В Терминале зарегистрировать webhook через `worker/scripts/configure-webhook.mjs`, введя актуальный токен скрыто.
 - [ ] В BotFather назначить URL GitHub Pages кнопкой Mini App; затем проверить загрузку и стриминг в Telegram.
 
