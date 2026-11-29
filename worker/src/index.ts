@@ -117,7 +117,7 @@ async function authorize(request: Request, env: Env): Promise<Authorized> {
   const initData = request.headers.get('X-Telegram-Init-Data')
   if (initData) {
     const user = await validateInitData(initData, env.BOT_TOKEN)
-    if (String(user.id) !== env.ALLOWED_TELEGRAM_ID) throw new ApiError(403, 'access_denied')
+    if (!isAllowedTelegramId(String(user.id), env)) throw new ApiError(403, 'access_denied')
     return { userId: String(user.id) }
   }
 
@@ -270,8 +270,12 @@ async function verifyTicket(token: string, trackId: string, env: Env) {
   if (!timingSafeEqual(textEncoder.encode(signature), textEncoder.encode(expected))) throw new ApiError(401, 'invalid_stream_ticket')
   const [ticketTrackId, userId, expiresRaw] = payload.split('.')
   if (ticketTrackId !== trackId || !userId || Number(expiresRaw) < Date.now() / 1000) throw new ApiError(401, 'expired_stream_ticket')
-  if (userId !== env.ALLOWED_TELEGRAM_ID) throw new ApiError(403, 'access_denied')
+  if (!isAllowedTelegramId(userId, env)) throw new ApiError(403, 'access_denied')
   return userId
+}
+
+function isAllowedTelegramId(userId: string, env: Env) {
+  return env.ALLOWED_TELEGRAM_ID.split(/[\s,]+/).filter(Boolean).includes(userId)
 }
 
 async function changeFavorite(url: URL, userId: string, env: Env) {
@@ -305,7 +309,7 @@ async function handleWebhook(request: Request, env: Env) {
   const update = await request.json<TelegramUpdate>()
   const message = update.message
   const sender = message?.from
-  if (!message || !sender || String(sender.id) !== env.ALLOWED_TELEGRAM_ID) return new Response('ok')
+  if (!message || !sender || !isAllowedTelegramId(String(sender.id), env)) return new Response('ok')
 
   const chatId = message.chat?.id ?? sender.id
   const command = message.text?.trim().split(/\s+/, 1)[0]?.split('@', 1)[0]
@@ -418,7 +422,7 @@ async function verifyAppSession(token: string, env: Env) {
   const expiresAt = Number(expiresRaw)
   const now = Math.floor(Date.now() / 1000)
   if (!userId || !Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + APP_SESSION_TTL_SECONDS) throw new ApiError(401, 'expired_app_session')
-  if (userId !== env.ALLOWED_TELEGRAM_ID) throw new ApiError(403, 'access_denied')
+  if (!isAllowedTelegramId(userId, env)) throw new ApiError(403, 'access_denied')
   return userId
 }
 

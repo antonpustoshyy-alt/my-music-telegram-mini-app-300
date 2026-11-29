@@ -17,7 +17,7 @@ Telegram client ── Mini App SDK ──> GitHub Pages (React/Vite)
 
 1. Клиент получает `Telegram.WebApp.initData`, но это недоверенные данные.
 2. Каждый Worker API-запрос несёт `X-Telegram-Init-Data`.
-3. Worker проверяет подпись по алгоритму Telegram Web Apps и свежесть `auth_date`, затем сопоставляет `user.id` с секретом `ALLOWED_TELEGRAM_ID`.
+3. Worker проверяет подпись по алгоритму Telegram Web Apps и свежесть `auth_date`, затем сопоставляет `user.id` со списком ID в секрете `ALLOWED_TELEGRAM_ID` (значения разделяются запятыми).
 4. Только после проверки Worker читает D1 или R2. Для воспроизведения Worker проксирует Range-запрос в private R2 — presigned/public URL не выдаётся.
 
 ## Потоки
@@ -54,7 +54,7 @@ Telegram client ── Mini App SDK ──> GitHub Pages (React/Vite)
 | --- | --- |
 | `BOT_TOKEN` | Cloudflare Worker secret |
 | `TELEGRAM_WEBHOOK_SECRET` | Cloudflare Worker secret |
-| `ALLOWED_TELEGRAM_ID` | Cloudflare Worker secret |
+| `ALLOWED_TELEGRAM_ID` | Cloudflare Worker secret; список разрешённых Telegram ID через запятую |
 | `VITE_API_BASE_URL` | GitHub Actions secret/variable на этапе сборки |
 | `PUBLIC_APP_URL` | Worker variable |
 
