@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   Check, ChevronDown, Clock3, Disc3, Heart, Library, ListMusic, MoreHorizontal,
-  Pause, Play, Plus, Repeat2, Search, Shuffle, SkipBack, SkipForward, Sparkles,
+  Pause, Play, Plus, Repeat2, Search, Shuffle, SkipBack, SkipForward, Smartphone, Sparkles,
   Trash2, Volume2, X,
 } from 'lucide-react'
 import { addTrackToPlaylist, createPlaylist, getStreamUrl, loadLibrary, removeTrack, updateFavorite } from './lib/api'
 import { createDemoLibrary, createEmptyLibrary, formatBytes, formatDuration } from './lib/library'
-import { isTelegramContext } from './lib/telegram'
+import { addHomeScreenShortcut, checkHomeScreenShortcut, isTelegramContext, supportsHomeScreenShortcut, subscribeHomeScreenShortcutAdded, type HomeScreenStatus } from './lib/telegram'
 import { nextTrackId, previousTrackId, shuffledQueue } from './lib/player'
 import type { Playlist, RepeatMode, Track } from './types'
 
@@ -91,6 +91,7 @@ function App() {
   const [notice, setNotice] = useState('')
   const [libraryError, setLibraryError] = useState('')
   const [activeAudioUrl, setActiveAudioUrl] = useState<string | undefined>(initialLibrary.tracks[0]?.audioUrl)
+  const [homeScreenStatus, setHomeScreenStatus] = useState<HomeScreenStatus | null>(null)
 
   const tracks = library.tracks
   const currentTrack = tracks.find(({ id }) => id === currentId) ?? null
@@ -118,6 +119,16 @@ function App() {
         ? 'Telegram не передал данные входа. Вернись в чат бота и открой MY MUSIC кнопкой из сообщения /start.'
         : 'Не удалось загрузить медиатеку. Проверь соединение и открой MY MUSIC ещё раз из бота.')
     })
+  }, [])
+
+  useEffect(() => {
+    if (!supportsHomeScreenShortcut()) return
+    const unsubscribe = subscribeHomeScreenShortcutAdded(() => {
+      setHomeScreenStatus('added')
+      setNotice('Ярлык добавлен на экран')
+    })
+    checkHomeScreenShortcut(setHomeScreenStatus)
+    return unsubscribe
   }, [])
 
   useEffect(() => {
@@ -281,6 +292,17 @@ function App() {
         </div>
         <div className="hero__vinyl"><Disc3 size={48} strokeWidth={1.25} /><i /></div>
       </section>
+
+      {(homeScreenStatus === 'missed' || homeScreenStatus === 'unknown') && (
+        <div className="home-screen-card">
+          <span className="home-screen-card__icon"><Smartphone size={19} /></span>
+          <div className="home-screen-card__copy">
+            <strong>На главный экран</strong>
+            <small>Быстрый запуск медиатеки</small>
+          </div>
+          <button onClick={addHomeScreenShortcut}>Добавить</button>
+        </div>
+      )}
 
       <nav className="tabs" aria-label="Разделы медиатеки">
         <button className={activeTab === 'library' ? 'is-active' : ''} onClick={() => setActiveTab('library')}><Library size={18} />Медиатека</button>

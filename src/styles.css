@@ -73,6 +73,13 @@ h1 em { color: #a78bfa; font-family: "Playfair Display", serif; font-weight: 600
 .hero__vinyl::after { background: #070a12; border: 2px solid #535d84; border-radius: 50%; content: ""; height: 13px; position: absolute; width: 13px; }
 .hero__vinyl i { border: 1px solid #8f79ef; border-radius: 50%; height: 38px; position: absolute; width: 38px; }
 
+.home-screen-card { align-items: center; background: linear-gradient(105deg, rgba(39, 32, 69, .82), rgba(16, 26, 49, .82)); border: 1px solid rgba(167, 139, 250, .24); border-radius: 15px; display: flex; gap: 11px; margin: -8px 0 22px; padding: 10px 12px; }
+.home-screen-card__icon { align-items: center; background: rgba(167, 139, 250, .13); border: 1px solid rgba(167, 139, 250, .2); border-radius: 10px; color: #c7b8ff; display: flex; height: 37px; justify-content: center; width: 37px; }
+.home-screen-card__copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.home-screen-card__copy strong { font-size: .75rem; }
+.home-screen-card__copy small { color: #969bb0; font-size: .65rem; }
+.home-screen-card > button { background: #a78bfa; border: 0; border-radius: 10px; color: #100d1c; font-size: .7rem; font-weight: 800; padding: 9px 12px; white-space: nowrap; }
+
 .tabs { border-bottom: 1px solid #1c2237; gap: clamp(15px, 4vw, 31px); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { align-items: center; background: none; border: 0; color: #878783; display: flex; flex: 0 0 auto; font-size: .8rem; font-weight: 700; gap: 7px; padding: 0 0 14px; position: relative; }
