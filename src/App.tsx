@@ -5,13 +5,15 @@ import {
   Trash2, Volume2, X,
 } from 'lucide-react'
 import { addTrackToPlaylist, createPlaylist, getStreamUrl, loadLibrary, removeTrack, updateFavorite } from './lib/api'
-import { createDemoLibrary, formatBytes, formatDuration } from './lib/library'
+import { createDemoLibrary, createEmptyLibrary, formatBytes, formatDuration } from './lib/library'
+import { isTelegramContext } from './lib/telegram'
 import { nextTrackId, previousTrackId, shuffledQueue } from './lib/player'
 import type { Playlist, RepeatMode, Track } from './types'
 
 type Tab = 'library' | 'favorites' | 'playlists'
 
-const initialLibrary = createDemoLibrary()
+const telegramContext = isTelegramContext()
+const initialLibrary = telegramContext ? createEmptyLibrary() : createDemoLibrary()
 
 function AlbumCover({ track, size = 'normal' }: { track: Track; size?: 'small' | 'normal' | 'large' }) {
   const style = {
@@ -87,6 +89,7 @@ function App() {
   const [queueOpen, setQueueOpen] = useState(false)
   const [activePlaylistId, setActivePlaylistId] = useState<string>('night')
   const [notice, setNotice] = useState('')
+  const [libraryError, setLibraryError] = useState('')
   const [activeAudioUrl, setActiveAudioUrl] = useState<string | undefined>(initialLibrary.tracks[0]?.audioUrl)
 
   const tracks = library.tracks
@@ -109,7 +112,12 @@ function App() {
       setLibrary(nextLibrary)
       setQueue(nextLibrary.tracks.map(({ id }) => id))
       setCurrentId(nextLibrary.tracks[0]?.id ?? null)
-    }).catch(() => setNotice('API недоступен — включён локальный демо-режим'))
+    }).catch((error: unknown) => {
+      const reason = error instanceof Error ? error.message : ''
+      setLibraryError(reason === 'telegram_init_data_missing'
+        ? 'Telegram не передал данные входа. Вернись в чат бота и открой MY MUSIC кнопкой из сообщения /start.'
+        : 'Не удалось загрузить медиатеку. Проверь соединение и открой MY MUSIC ещё раз из бота.')
+    })
   }, [])
 
   useEffect(() => {
@@ -332,7 +340,7 @@ function App() {
               onAddToPlaylist={addToActivePlaylist}
               playlistName={activePlaylist?.name ?? 'плейлист'}
             />
-          )) : <div className="empty-state"><Search size={28} /><p>Ничего не нашлось</p><span>Попробуй другое название или исполнителя.</span></div>}
+          )) : <div className="empty-state"><Search size={28} /><p>{libraryError ? 'Личная медиатека не подключена' : tracks.length === 0 ? 'Пока нет треков' : 'Ничего не нашлось'}</p><span>{libraryError || (tracks.length === 0 ? 'Отправь MP3, FLAC или M4A боту — трек появится здесь.' : 'Попробуй другое название или исполнителя.')}</span></div>}
         </div>
       </section>
 

@@ -1,5 +1,12 @@
 import WebApp from '@twa-dev/sdk'
 
+export function isTelegramContext() {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+  return WebApp.platform !== 'unknown'
+    || params.has('tgWebAppPlatform')
+    || new URLSearchParams(window.location.search).has('tgWebAppPlatform')
+}
+
 export function initTelegram() {
   const initData = WebApp.initData || new URLSearchParams(window.location.search).get('tgWebAppData') || ''
   try {

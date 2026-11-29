@@ -5,10 +5,12 @@ import { initTelegram } from './telegram'
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '')
 
 export async function loadLibrary(): Promise<LibrarySnapshot> {
-  if (!apiBaseUrl || !initTelegram()) return createDemoLibrary()
+  if (!apiBaseUrl) return createDemoLibrary()
+  const initData = initTelegram()
+  if (!initData) throw new Error('telegram_init_data_missing')
 
   const response = await fetch(`${apiBaseUrl}/v1/library`, {
-    headers: { 'X-Telegram-Init-Data': initTelegram() },
+    headers: { 'X-Telegram-Init-Data': initData },
   })
   if (!response.ok) throw new Error('Не удалось загрузить медиатеку')
   return response.json() as Promise<LibrarySnapshot>

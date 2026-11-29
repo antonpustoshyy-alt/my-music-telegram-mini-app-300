@@ -28,6 +28,10 @@ export const formatBytes = (bytes: number) => {
   return `${(bytes / 1_024 ** 3).toFixed(bytes >= 1_024 ** 3 ? 1 : 2)} ГБ`
 }
 
+export function createEmptyLibrary(): LibrarySnapshot {
+  return { tracks: [], playlists: [], usedBytes: 0, quotaBytes: 8 * 1_024 ** 3, source: 'api' }
+}
+
 export function createDemoLibrary(): LibrarySnapshot {
   const formats: TrackFormat[] = ['MP3', 'MP3', 'FLAC', 'M4A']
   const tracks: Track[] = Array.from({ length: 300 }, (_, index) => {
