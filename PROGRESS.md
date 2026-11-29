@@ -2,7 +2,7 @@
 
 ## Статус
 
-Локальная реализация готова и проверена. Публикация и подключение облачных ресурсов намеренно не выполнялись.
+Демо-интерфейс опубликован на GitHub Pages и проверен в браузере. Cloudflare Worker, D1/R2 и Telegram-бот пока не подключены.
 
 ## Выполнено
 
@@ -17,15 +17,18 @@
 - [x] Добавлены short-lived stream tickets: `<audio>` получает только временный билет после проверки initData.
 - [x] Визуально проверены локальный поиск и полноэкранный плеер.
 - [x] Пройдены `pnpm test` (3/3), `pnpm build` и `pnpm check:worker`.
+- [x] Создан публичный GitHub-репозиторий `antonpustoshyy-alt/my-music-telegram-mini-app-300`; исходники без пользовательских треков и секретов отправлены в `main`.
+- [x] Настроен GitHub Actions Pages deployment; опубликованная демо-страница открывается по адресу https://antonpustoshyy-alt.github.io/my-music-telegram-mini-app-300/.
+- [x] Исправлен первый сбой Pages: workflow включает Pages через `actions/configure-pages`.
 
 ## Следующее
 
-- [ ] По запросу: создать Cloudflare D1/R2/Worker, установить секреты и подключить Telegram-бота.
-- [ ] По запросу: настроить GitHub Actions и публикацию GitHub Pages.
+- [ ] Войти в Cloudflare и создать D1/R2/Worker на бесплатном плане.
+- [ ] Владелец задаёт токен Telegram-бота и свой Telegram ID как секреты Worker; затем подключить webhook и URL Mini App в BotFather.
+- [ ] Настроить клиент на API Worker и проверить загрузку/стриминг в Telegram.
 
 ## Не выполнялось намеренно
 
-- GitHub Pages deployment.
 - Создание Cloudflare D1/R2/Worker и любые платные подключения.
 - Регистрация/настройка Telegram-бота или запись секретов.
 
