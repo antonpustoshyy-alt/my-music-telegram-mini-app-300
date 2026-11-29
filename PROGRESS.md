@@ -2,7 +2,7 @@
 
 ## Статус
 
-Интерфейс опубликован на GitHub Pages. D1 и приватный R2 bucket созданы; исходный код API Worker развёрнут на `https://my-music-api.antonpustoshyy.workers.dev`. Webhook и кнопка запуска Mini App в BotFather ещё не настроены.
+Интерфейс опубликован на GitHub Pages. D1 и приватный R2 bucket созданы; API Worker и Telegram webhook работают на `https://my-music-api.antonpustoshyy.workers.dev`.
 
 ## Выполнено
 
@@ -16,6 +16,8 @@
 - [x] Добавлен исходный Worker: server-side Telegram initData HMAC, ограничение по Telegram ID, webhook бота, D1-модель, private R2, quota 8 ГБ и HTTP Range.
 - [x] Добавлены short-lived stream tickets: `<audio>` получает только временный билет после проверки initData.
 - [x] Подключён официальный Telegram Web App bridge: без него SDK не получал `initData`, и интерфейс всегда оставался в демо-режиме.
+- [x] Добавлено резервное чтение подписанного `tgWebAppData` из URL query для совместимых Telegram-клиентов.
+- [x] Исправлен webhook: `/start` выдаёт приветствие и кнопку MY MUSIC, обычный текст больше не обрабатывается как аудиофайл.
 - [x] Визуально проверены локальный поиск и полноэкранный плеер.
 - [x] Пройдены `pnpm test` (3/3), `pnpm build` и `pnpm check:worker`.
 - [x] Создан публичный GitHub-репозиторий `antonpustoshyy-alt/my-music-telegram-mini-app-300`; исходники без пользовательских треков и секретов отправлены в `main`.
@@ -37,12 +39,13 @@
 - [x] `BOT_TOKEN` и `ALLOWED_TELEGRAM_ID` появились среди Worker secrets; значения не выводились и не сохранялись в репозитории.
 - [x] Опубликован workflow Pages с `VITE_API_BASE_URL`; в опубликованном JS подтверждён адрес Worker.
 - [x] Webhook зарегистрирован, BotFather подтвердил обновление настроек Mini App; тестовая песня записана в D1 и приватный R2.
-- [ ] Опубликовать подключение Web App bridge и проверить список/стриминг в Telegram.
+- [x] Опубликовано подключение Web App bridge и резервное чтение данных запуска.
+- [ ] Проверить открытие медиатеки и воспроизведение в официальном клиенте Telegram.
 
 ## Не выполнялось намеренно
 
 - Загрузка пользовательских аудиофайлов.
-- Настройка кнопки Mini App в BotFather.
+- Загрузка пользовательских аудиофайлов из локального каталога.
 
 ## Примечание по окружению
 

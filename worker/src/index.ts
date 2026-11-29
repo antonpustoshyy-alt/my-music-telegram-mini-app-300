@@ -34,7 +34,7 @@ type TelegramMedia = {
 }
 type TelegramUpdate = {
   update_id: number
-  message?: { from?: TelegramUser; chat?: { id: number }; audio?: TelegramMedia; document?: TelegramMedia }
+  message?: { from?: TelegramUser; chat?: { id: number }; text?: string; audio?: TelegramMedia; document?: TelegramMedia }
 }
 
 const MAX_STORAGE_BYTES = 8 * 1024 ** 3
@@ -300,20 +300,38 @@ async function handleWebhook(request: Request, env: Env) {
   const message = update.message
   const sender = message?.from
   if (!message || !sender || String(sender.id) !== env.ALLOWED_TELEGRAM_ID) return new Response('ok')
+
+  const chatId = message.chat?.id ?? sender.id
+  const command = message.text?.trim().split(/\s+/, 1)[0]?.split('@', 1)[0]
+  if (command === '/start') {
+    await sendTelegramMessage(chatId, 'Добро пожаловать в MY MUSIC! Нажми кнопку ниже, чтобы открыть свою медиатеку. Чтобы добавить песню, отправь сюда MP3, FLAC или M4A.', env, {
+      inline_keyboard: [[{ text: '🎵 Открыть MY MUSIC', web_app: { url: `${env.PUBLIC_APP_URL}/my-music-telegram-mini-app-300/` } }]],
+    })
+    return new Response('ok')
+  }
+  if (command === '/help') {
+    await sendTelegramMessage(chatId, 'Отправь аудиофайл MP3, FLAC или M4A размером до 20 МБ. Открой медиатеку кнопкой MY MUSIC рядом со строкой сообщения.', env)
+    return new Response('ok')
+  }
+
+  const media = message.audio ?? message.document
+  if (!media) {
+    if (message.text) await sendTelegramMessage(chatId, 'Чтобы добавить песню, отправь её сюда как аудио или файл. Поддерживаются MP3, FLAC и M4A до 20 МБ.', env)
+    return new Response('ok')
+  }
+
   const updateId = String(update.update_id)
   const known = await env.DB.prepare('SELECT update_id FROM upload_jobs WHERE update_id = ?').bind(updateId).first()
   if (known) return new Response('ok')
   await env.DB.prepare('INSERT INTO upload_jobs (update_id, user_id, status) VALUES (?, ?, ?)').bind(updateId, String(sender.id), 'processing').run()
   try {
-    const media = message.audio ?? message.document
-    if (!media) throw new ApiError(400, 'send_an_audio_file')
     const trackId = await importTelegramAudio(media, String(sender.id), env)
     await env.DB.prepare('UPDATE upload_jobs SET status = ?, track_id = ? WHERE update_id = ?').bind('complete', trackId, updateId).run()
-    await sendTelegramMessage(message.chat?.id ?? sender.id, 'Готово: трек добавлен в MY MUSIC.', env)
+    await sendTelegramMessage(chatId, 'Готово: трек добавлен в MY MUSIC. Открой приложение кнопкой рядом со строкой сообщения.', env)
   } catch (error) {
     const reason = error instanceof ApiError ? error.message : 'upload_failed'
     await env.DB.prepare('UPDATE upload_jobs SET status = ?, error_message = ? WHERE update_id = ?').bind('failed', reason, updateId).run()
-    await sendTelegramMessage(message.chat?.id ?? sender.id, `Не удалось добавить файл: ${reason}`, env)
+    await sendTelegramMessage(chatId, `Не удалось добавить файл: ${reason}`, env)
   }
   return new Response('ok')
 }
@@ -365,9 +383,9 @@ function normalizeMetadata(filename?: string, title?: string, performer?: string
   return { title: base || 'Без названия', artist: 'Неизвестный исполнитель' }
 }
 
-async function sendTelegramMessage(chatId: number, text: string, env: Env) {
+async function sendTelegramMessage(chatId: number, text: string, env: Env, replyMarkup?: { inline_keyboard: Array<Array<{ text: string; web_app: { url: string } }>> }) {
   await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
   })
 }
 
