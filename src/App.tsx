@@ -65,7 +65,7 @@ function TrackRow({
           <summary aria-label="Действия с треком"><MoreHorizontal size={19} /></summary>
           <div className="track-menu__popup">
             <button onClick={() => onAddToPlaylist(track.id)}><Plus size={16} />В «{playlistName}»</button>
-            <button onClick={() => onDelete(track.id)}><Trash2 size={16} />Удалить из демо</button>
+            <button onClick={() => onDelete(track.id)}><Trash2 size={16} />Удалить трек</button>
           </div>
         </details>
       </div>
@@ -211,7 +211,7 @@ function App() {
       usedBytes: Math.max(0, previous.usedBytes - target.sizeBytes),
     }))
     setQueue((previous) => previous.filter((id) => id !== trackId))
-    setNotice('Трек удалён только из локального демо')
+    if (library.source === 'demo') setNotice('Трек удалён из демо-библиотеки')
     if (library.source === 'api') {
       void removeTrack(trackId).then(() => setNotice('Трек удалён')).catch(() => setNotice('Не удалось удалить трек на сервере'))
     }
@@ -244,7 +244,7 @@ function App() {
     setLibrary((previous) => ({ ...previous, playlists: [...previous.playlists, newPlaylist] }))
     setActivePlaylistId(newPlaylist.id)
     setActiveTab('playlists')
-    setNotice('Плейлист создан в демо-режиме')
+    if (library.source === 'demo') setNotice('Плейлист создан в демо-режиме')
     if (library.source === 'api') {
       void createPlaylist(newPlaylist.name, newPlaylist.trackIds).then((saved) => {
         setLibrary((previous) => ({ ...previous, playlists: previous.playlists.map((playlist) => playlist.id === newPlaylist.id ? saved : playlist) }))
@@ -262,6 +262,11 @@ function App() {
 
   return (
     <main className="app-shell">
+      <div className="ambient-scene" aria-hidden="true">
+        <span className="ambient-model ambient-model--orb" />
+        <span className="ambient-model ambient-model--torus" />
+        <span className="ambient-model ambient-model--crystal" />
+      </div>
       <audio
         ref={audioRef}
         src={activeAudioUrl}
@@ -269,18 +274,10 @@ function App() {
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
         onEnded={() => move('next')}
       />
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">ЛИЧНАЯ МЕДИАТЕКА</p>
-          <h1>MY <em>MUSIC</em></h1>
-        </div>
-        <button className="profile" aria-label="Мой профиль"><span>А</span></button>
-      </header>
-
       <section className="hero">
         <div className="hero__copy">
-          <p>Твоя музыка. В твоём ритме.</p>
-          <strong>{tracks.length} треков <span>·</span> {formatBytes(library.usedBytes)}</strong>
+          <p>Медиатека</p>
+          <strong><b>{tracks.length}</b> песен <span>·</span> {formatBytes(library.usedBytes)} занято</strong>
         </div>
         <div className="hero__vinyl"><Disc3 size={48} strokeWidth={1.25} /><i /></div>
       </section>
