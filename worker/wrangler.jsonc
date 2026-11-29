@@ -1,14 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "my-music-api",
+  "account_id": "094a7a20574e9da734b6c4739074b9d2",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-29",
-  "workers_dev": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "PUBLIC_APP_URL": "https://antonpustoshyy-alt.github.io"
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "my-music",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "e0bff50e-3841-4332-8c61-5f3e3020e2c2"
     }
   ],
   "r2_buckets": [

@@ -5,7 +5,7 @@ import { initTelegram } from './telegram'
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '')
 
 export async function loadLibrary(): Promise<LibrarySnapshot> {
-  if (!apiBaseUrl) return createDemoLibrary()
+  if (!apiBaseUrl || !initTelegram()) return createDemoLibrary()
 
   const response = await fetch(`${apiBaseUrl}/v1/library`, {
     headers: { 'X-Telegram-Init-Data': initTelegram() },
@@ -25,7 +25,7 @@ async function authenticatedFetch(path: string, init: RequestInit = {}) {
 }
 
 export async function getStreamUrl(trackId: string, fallback?: string) {
-  if (!apiBaseUrl) return fallback
+  if (!apiBaseUrl || !initTelegram()) return fallback
   const response = await authenticatedFetch('/v1/stream-tickets', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

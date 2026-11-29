@@ -2,7 +2,7 @@
 
 ## Статус
 
-Демо-интерфейс опубликован на GitHub Pages и проверен в браузере. Cloudflare Worker, D1/R2 и Telegram-бот пока не подключены.
+Интерфейс опубликован на GitHub Pages. D1 и приватный R2 bucket созданы; исходный код API Worker развёрнут на `https://my-music-api.antonpustoshyy.workers.dev`. Webhook и кнопка запуска Mini App в BotFather ещё не настроены.
 
 ## Выполнено
 
@@ -20,17 +20,27 @@
 - [x] Создан публичный GitHub-репозиторий `antonpustoshyy-alt/my-music-telegram-mini-app-300`; исходники без пользовательских треков и секретов отправлены в `main`.
 - [x] Настроен GitHub Actions Pages deployment; опубликованная демо-страница открывается по адресу https://antonpustoshyy-alt.github.io/my-music-telegram-mini-app-300/.
 - [x] Исправлен первый сбой Pages: workflow включает Pages через `actions/configure-pages`.
+- [x] Вход Wrangler в Cloudflare настроен с ограниченными правами (Workers, Workers Scripts, D1; без Pages, DNS и Billing); токен хранится в macOS Keychain.
+- [x] Создана Cloudflare D1 `my-music`, ID прописан в `worker/wrangler.jsonc`.
+- [x] Создан приватный Cloudflare R2 bucket `my-music-private`; применена D1 migration `0001_initial.sql`.
+- [x] Проверена конфигурация Worker с привязками D1/R2 через `wrangler deploy --dry-run` (без публикации).
+- [x] Созданы случайные `TELEGRAM_WEBHOOK_SECRET` и `STREAM_TOKEN_SECRET`; значения сохранены только как Cloudflare Worker secrets.
+- [x] Worker развёрнут на `workers.dev`; preview URLs выключены.
+- [x] Проверен `GET /health` (200) и защита `GET /v1/library` без initData (401).
+- [x] Добавлен локальный скрипт регистрации Telegram webhook; токен передаётся только через переменную текущего процесса, не сохраняется в файлы.
+- [x] Сборка и проверки после подключения API: `pnpm build`, `pnpm test` (3/3), `pnpm check:worker`.
 
 ## Следующее
 
-- [ ] Войти в Cloudflare и создать D1/R2/Worker на бесплатном плане.
-- [ ] Владелец задаёт токен Telegram-бота и свой Telegram ID как секреты Worker; затем подключить webhook и URL Mini App в BotFather.
-- [ ] Настроить клиент на API Worker и проверить загрузку/стриминг в Telegram.
+- [x] `BOT_TOKEN` и `ALLOWED_TELEGRAM_ID` появились среди Worker secrets; значения не выводились и не сохранялись в репозитории.
+- [ ] Опубликовать workflow Pages с `VITE_API_BASE_URL` и проверить API из опубликованного Mini App.
+- [ ] В Терминале зарегистрировать webhook через `worker/scripts/configure-webhook.mjs`, введя актуальный токен скрыто.
+- [ ] В BotFather назначить URL GitHub Pages кнопкой Mini App; затем проверить загрузку и стриминг в Telegram.
 
 ## Не выполнялось намеренно
 
-- Создание Cloudflare D1/R2/Worker и любые платные подключения.
-- Регистрация/настройка Telegram-бота или запись секретов.
+- Загрузка пользовательских аудиофайлов.
+- Настройка кнопки Mini App в BotFather.
 
 ## Примечание по окружению
 
